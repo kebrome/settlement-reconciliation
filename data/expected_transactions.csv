@@ -1,0 +1,9 @@
+transaction_id,order_id,amount_cents,currency
+tx-1001,ord-501,12500,USD
+tx-1002,ord-502,8900,USD
+tx-1003,ord-503,24000,USD
+tx-1004,ord-504,15750,USD
+tx-1005,ord-505,5000,USD
+tx-1006,ord-506,3100,USD
+tx-1007,ord-507,7600,USD
+tx-1008,ord-508,4500,USD
