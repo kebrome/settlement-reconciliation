@@ -1,0 +1,5 @@
+__pycache__/
+*.py[cod]
+reconciliation.db
+.venv/
+.env
