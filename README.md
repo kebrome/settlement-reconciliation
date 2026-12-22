@@ -1,47 +1,81 @@
-# Mini Settlement Reconciliation Pipeline
+# Settlement Reconciliation Pipeline
 
-A lightweight Python and SQL pipeline for reconciling expected transaction records against settlement records.
+A Python and SQL demonstration of a transaction reconciliation workflow. It loads expected and settled transaction records, validates the inputs, compares both datasets, and reports records that need investigation.
 
-## What it does
+## Overview
 
-- Loads two CSV files into a local SQLite database.
-- Checks for duplicate transaction IDs in each source.
-- Compares expected and settled amounts.
-- Identifies missing settlements, unexpected settlements, and amount mismatches.
-- Produces a reconciliation summary in the terminal.
+Financial reconciliation is not just a matching exercise. A useful workflow must also identify incomplete, duplicated, and inconsistent records. This project models that process with CSV input, SQLite storage, and SQL-based comparison logic.
 
-## Requirements
+## Capabilities
+
+- Load expected and settled transaction data from CSV files.
+- Validate required fields and non-negative integer amounts.
+- Detect duplicate transaction IDs in each source.
+- Match records across the two datasets.
+- Identify missing settlements, unexpected settlements, amount mismatches, and currency mismatches.
+- Store amounts as integer minor units to avoid floating-point rounding errors.
+- Print a summary of reconciliation outcomes.
+
+## Technology
 
 - Python 3.10+
-- No third-party packages are required.
+- SQL
+- SQLite
+- Python standard library
 
-## Run it
+No third-party Python packages are required.
 
-From the project root:
+## Project structure
+
+```text
+.
+├── data/
+│   ├── expected_transactions.csv
+│   └── settled_transactions.csv
+├── sql/
+│   └── reconciliation.sql
+├── src/
+│   └── pipeline.py
+└── tests/
+    └── test_pipeline.py
+```
+
+## Run
+
+From the repository root:
 
 ```bash
 python src/pipeline.py
 ```
 
-The script creates `reconciliation.db` in the project root and prints a summary.
+The pipeline reads the sample CSV files, creates a local `reconciliation.db` SQLite database, runs the reconciliation, and prints a summary.
+
+## Run tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The tests cover duplicate detection and input amount validation.
+
+## Reconciliation outcomes
+
+| Status | Meaning |
+| --- | --- |
+| `MATCHED` | A record exists in both sources and amount and currency agree. |
+| `AMOUNT_MISMATCH` | A record exists in both sources but the amounts differ. |
+| `CURRENCY_MISMATCH` | A record exists in both sources but the currencies differ. |
+| `MISSING_SETTLEMENT` | An expected transaction has no corresponding settlement. |
+| `UNEXPECTED_SETTLEMENT` | A settlement has no corresponding expected transaction. |
+
+Duplicate transaction IDs are reported separately because they make a source record ambiguous. The sample pipeline keeps the first occurrence when constructing comparison tables.
 
 ## Data model
 
-- `expected_transactions`: transactions expected to settle.
-- `settled_transactions`: transactions reported as settled.
-- `reconciliation_results`: comparison result for each transaction ID.
+- `expected_transactions`: expected transaction ID, order ID, amount, and currency.
+- `settled_transactions`: settlement transaction ID, settlement reference, amount, and currency.
+- `reconciliation_results`: comparison output and reconciliation status.
 
-Amounts are stored as integer minor units (for example, cents) to avoid floating-point rounding errors. The sample data uses USD cents.
+## Scope
 
-## Reconciliation rules
-
-- `MATCHED`: transaction exists in both sources and amounts agree.
-- `AMOUNT_MISMATCH`: transaction exists in both sources but amounts differ.
-- `MISSING_SETTLEMENT`: transaction is expected but no settlement record exists.
-- `UNEXPECTED_SETTLEMENT`: settlement exists but no expected transaction exists.
-
-Duplicate IDs are reported separately because duplicates can make a reconciliation ambiguous. The pipeline keeps the first row for each ID when building the comparison tables, while still reporting all duplicate IDs.
-
-## Limitations
-
-This project uses fictional sample data and SQLite. It is intended as a compact demonstration of data ingestion, validation, SQL reconciliation, and reporting; it is not production accounting software.
+The included CSV files contain fictional sample data. The pipeline recreates its local demonstration tables when it runs, so it is intended for repeatable local analysis rather than persistent production accounting. It is not connected to a payment processor or live financial account.
