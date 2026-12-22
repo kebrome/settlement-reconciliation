@@ -1,0 +1,10 @@
+transaction_id,settlement_ref,amount_cents,currency
+tx-1001,set-9001,12500,USD
+tx-1002,set-9002,8900,USD
+tx-1003,set-9003,23800,USD
+tx-1004,set-9004,15750,USD
+tx-1005,set-9005,5000,USD
+tx-1006,set-9006,3100,USD
+tx-1008,set-9008,4500,USD
+tx-1009,set-9009,2200,USD
+tx-1009,set-9010,2200,USD
